@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tata Warda - إرسال البون</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: linear-gradient(135deg,#ffdbe9 0%, #ffc1e3 50%, #ffc8f6 100%); min-height:100vh; }
+    .selected-ooredoo { background-color: rgba(255,0,0,0.06) !important; border-color: rgba(255,0,0,0.18) !important; }
+    .selected-mobilis { background-color: rgba(0,200,0,0.06) !important; border-color: rgba(0,200,0,0.18) !important; }
+    input[type=text] { letter-spacing: 2px; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+  <div class="w-full max-w-4xl">
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+      <!-- User card -->
+      <div id="userCard" class="bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl p-6">
+        <div class="text-center mb-6">
+          <h1 class="text-4xl font-bold text-pink-700 flex items-center justify-center gap-2">
+            <i class="ri-flower-line text-5xl text-pink-700"></i> Tata Warda
+          </h1>
+          <p class="text-sm text-pink-600 mt-1">أرسل بون أوريدو أو موبيليس بسرعة وأمان</p>
+        </div>
+
+        <form id="bonForm" class="space-y-4">
+          <div>
+            <label class="block text-gray-700 mb-2 font-semibold">الشركة</label>
+            <div id="companyBox" class="flex gap-3 justify-between">
+              <label id="ooredooLabel" class="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border border-transparent hover:border-pink-200 transition">
+                <div class="bg-red-50 rounded-full p-2"><i class="ri-signal-wifi-fill text-red-500 text-xl"></i></div>
+                <input type="radio" name="company" value="ooredoo" checked class="hidden" />
+                <div class="text-sm font-semibold text-red-600">أوريدو</div>
+              </label>
+
+              <label id="mobilisLabel" class="flex items-center gap-2 px-3 py-2 rounded-lg cursor-pointer border border-transparent hover:border-pink-200 transition">
+                <div class="bg-green-50 rounded-full p-2"><i class="ri-phone-fill text-green-500 text-xl"></i></div>
+                <input type="radio" name="company" value="mobilis" class="hidden" />
+                <div class="text-sm font-semibold text-green-600">موبيليس</div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-gray-700 mb-2 font-semibold">رقم البون</label>
+            <input id="bonNumber" type="text" inputmode="numeric" placeholder="مثال: 22222 22228 55588" class="w-full p-3 rounded-lg border border-gray-200 text-center focus:ring-2 focus:ring-pink-300" />
+            <p id="hintText" class="text-xs text-gray-500 mt-2">أدخل الرقم (يمكن وضع فراغات لقراءة أسهل).</p>
+          </div>
+
+          <div class="flex gap-3">
+            <button id="sendBtn" type="submit" class="flex-1 bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 rounded-xl shadow transition flex items-center justify-center gap-2">
+              <i class="ri-send-plane-fill"></i> إرسال
+            </button>
+            <button id="demoBtn" type="button" class="px-4 py-3 bg-white rounded-xl border">مثال</button>
+          </div>
+
+          <div class="mt-2 text-center">
+            <button id="adminBtn" type="button" class="text-sm text-gray-600 underline">دخول المدير</button>
+          </div>
+        </form>
+      </div>
+
+<!-- Admin panel (hidden) -->
+      <div id="adminPanel" class="hidden bg-white/90 backdrop-blur-md rounded-2xl shadow-2xl p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-2xl font-bold text-pink-700 flex items-center gap-2"><i class="ri-dashboard-line"></i> لوحة المدير</h2>
+          <div class="flex items-center gap-2">
+            <button id="refreshBtn" class="px-3 py-2 bg-white border rounded">تحديث</button>
+            <button id="logoutBtn" class="px-3 py-2 bg-pink-500 text-white rounded">خروج</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 mb-4">
+          <div class="bg-white p-3 rounded shadow text-center">
+            <div class="text-sm text-gray-500">أوريدو</div>
+            <div id="countOoredoo" class="text-xl font-bold text-red-600">0</div>
+          </div>
+          <div class="bg-white p-3 rounded shadow text-center">
+            <div class="text-sm text-gray-500">موبيليس</div>
+            <div id="countMobilis" class="text-xl font-bold text-green-600">0</div>
+          </div>
+          <div class="bg-white p-3 rounded shadow text-center">
+            <div class="text-sm text-gray-500">الإجمالي</div>
+            <div id="countTotal" class="text-xl font-bold text-pink-600">0</div>
+          </div>
+        </div>
+
+        <div id="vouchersList" class="space-y-3 max-h-[52vh] overflow:auto">
+          <p class="text-center text-gray-500">جارٍ التحميل...</p>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="text-center text-gray-600 text-xs mt-6">© 2025 Tata Warda</p>
+  </div>
+
+  <!-- Firebase + logic -->
+  <script type="module">
+    // imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+    import { getFirestore, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // corrected firebaseConfig (storageBucket fixed)
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlgBN3LhWwoxtr9gZ-ZtqJk5tB7f-n60c",
+      authDomain: "anxnnx-5d4b6.firebaseapp.com",
+      projectId: "anxnnx-5d4b6",
+      storageBucket: "anxnnx-5d4b6.appspot.com",
+      messagingSenderId: "58171165223",
+      appId: "1:58171165223:web:1ae67adb4b7409321c5c02",
+      measurementId: "G-T8GLLDC8YW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch(e){ /* optional */ }
+    const db = getFirestore(app);
+    const bonsCol = collection(db, 'bons');
+
+    // DOM
+    const ooredooLabel = document.getElementById('ooredooLabel');
+    const mobilisLabel = document.getElementById('mobilisLabel');
+    const bonInput = document.getElementById('bonNumber');
+    const form = document.getElementById('bonForm');
+    const demoBtn = document.getElementById('demoBtn');
+    const adminBtn = document.getElementById('adminBtn');
+    const adminPanel = document.getElementById('adminPanel');
+    const userCard = document.getElementById('userCard');
+    const vouchersList = document.getElementById('vouchersList');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const countOoredoo = document.getElementById('countOoredoo');
+    const countMobilis = document.getElementById('countMobilis');
+    const countTotal = document.getElementById('countTotal');
+
+    // selection color
+    function updateSelection(){
+      const company = document.querySelector('input[name="company"]:checked').value;
+      ooredooLabel.classList.toggle('selected-ooredoo', company === 'ooredoo');
+      mobilisLabel.classList.toggle('selected-mobilis', company === 'mobilis');
+    }
+    document.querySelectorAll('input[name="company"]').forEach(r => r.addEventListener('change', updateSelection));
+    updateSelection();
+
+// input formatting & limit
+    bonInput.addEventListener('input', () => {
+      const company = document.querySelector('input[name="company"]:checked').value;
+      const limit = company === 'ooredoo' ? 15 : 16;
+      let digits = bonInput.value.replace(/\D/g, '');
+      digits = digits.slice(0, limit);
+      bonInput.value = digits.replace(/(.{5})/g, '$1 ').trim();
+    });
+
+    demoBtn.addEventListener('click', () => {
+      const company = document.querySelector('input[name="company"]:checked').value;
+      bonInput.value = company === 'ooredoo' ? '22222 22228 55588' : '11111 22222 33333 4444';
+    });
+
+    // submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const company = document.querySelector('input[name="company"]:checked').value;
+      const raw = bonInput.value.replace(/\s+/g, '');
+      if (!raw) return Swal.fire('⚠️','الرجاء إدخال رقم البون','warning');
+      const len = raw.length;
+      if (company === 'ooredoo' && len !== 15) return Swal.fire('⚠️','تحقق من عدد أرقام أوريدو (15)','warning');
+      if (company === 'mobilis' && len !== 16) return Swal.fire('⚠️','تحقق من عدد أرقام موبيليس (16)','warning');
+
+      try {
+        await addDoc(bonsCol, { operator: company, code: raw, createdAt: serverTimestamp(), status: 'new' });
+        Swal.fire('✅','تم إرسال البون بنجاح!','success');
+        form.reset();
+        updateSelection();
+      } catch (err) {
+        console.error(err);
+        Swal.fire('❌','حدث خطأ أثناء الإرسال','error');
+      }
+    });
+
+    // admin login modal
+    adminBtn.addEventListener('click', async () => {
+      const { value: pass } = await Swal.fire({
+        title: '🔐 دخول المدير',
+        input: 'password',
+        inputPlaceholder: 'أدخل كلمة السر',
+        confirmButtonText: 'دخول',
+        showCancelButton: true,
+        allowOutsideClick: false
+      });
+      if (!pass) return;
+      if (pass !== 'tata2025') { Swal.fire({ icon:'error', title:'كلمة السر غير صحيحة' }); return; }
+      openAdminPanel();
+    });
+
+    // admin: real-time list
+    import { query as qfn, orderBy as orderByFn } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { onSnapshot as onSnapshotFn } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { deleteDoc as deleteDocFn, doc as docFn, updateDoc as updateDocFn } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    let unsubscribe = null;
+    function openAdminPanel(){
+      userCard.classList.add('hidden');
+      adminPanel.classList.remove('hidden');
+
+      const q = qfn(bonsCol, orderByFn('createdAt','desc'));
+      unsubscribe = onSnapshotFn(q, snap => {
+        vouchersList.innerHTML = '';
+        if (snap.empty) {
+          vouchersList.innerHTML = '<p class="text-center text-gray-500">لا توجد بونات بعد.</p>';
+          countOoredoo.textContent = '0';
+          countMobilis.textContent = '0';
+          countTotal.textContent = '0';
+          return;
+        }
+        let oCount = 0, mCount = 0;
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          const id = docSnap.id;
+          const date = d.createdAt && d.createdAt.toDate ? d.createdAt.toDate().toLocaleString() : '';
+          if (d.operator === 'ooredoo') oCount++; else if (d.operator === 'mobilis') mCount++;
+
+          const colorClass = d.operator === 'ooredoo' ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50';
+          const opLabel = d.operator === 'ooredoo' ? 'أوريدو' : 'موبيليس';
+
+          const item = document.createElement('div');
+          item.className = p-3 rounded-lg border ${colorClass} flex items-center justify-between;
+          item.innerHTML = `
+            <div>
+              <div class="font-semibold">${opLabel} <span class="text-xs text-gray-500 mr-2">(${d.status || 'new'})</span></div>
+
+<div class="text-sm font-mono mt-1">${d.code}</div>
+            </div>
+            <div class="flex flex-col items-end gap-2">
+              <div class="text-xs text-gray-500">${date}</div>
+              <div class="flex gap-2">
+                <button data-id="${id}" class="btn-check px-3 py-1 bg-white border rounded">تأكيد</button>
+                <button data-id="${id}" class="btn-delete px-3 py-1 bg-red-50 text-red-600 border rounded">حذف</button>
+              </div>
+            </div>
+          `;
+          vouchersList.appendChild(item);
+        });
+        countOoredoo.textContent = oCount;
+        countMobilis.textContent = mCount;
+        countTotal.textContent = snap.size;
+
+        // attach listeners
+        document.querySelectorAll('.btn-delete').forEach(b => {
+          b.onclick = async (ev) => {
+            const id = ev.currentTarget.getAttribute('data-id');
+            const res = await Swal.fire({ title:'تأكيد الحذف', showCancelButton:true });
+            if (!res.isConfirmed) return;
+            try {
+              await deleteDocFn(docFn(db, 'bons', id));
+              Swal.fire({ icon:'success', text:'تم الحذف' });
+            } catch (err) { console.error(err); Swal.fire({ icon:'error', text:'فشل الحذف' }); }
+          };
+        });
+        document.querySelectorAll('.btn-check').forEach(b => {
+          b.onclick = async (ev) => {
+            const id = ev.currentTarget.getAttribute('data-id');
+            try {
+              await updateDocFn(docFn(db, 'bons', id), { status: 'checked' });
+              Swal.fire({ icon:'success', text:'تم التأكيد' });
+            } catch (err) { console.error(err); Swal.fire({ icon:'error', text:'فشل التحديث' }); }
+          };
+        });
+      }, err => {
+        console.error('snapshot err', err);
+        Swal.fire({ icon:'error', text:'خطأ في جلب البيانات' });
+      });
+    }
+
+    // logout & refresh
+    logoutBtn.addEventListener('click', () => {
+      if (unsubscribe) unsubscribe();
+      adminPanel.classList.add('hidden');
+      userCard.classList.remove('hidden');
+      vouchersList.innerHTML = '<p class="text-center text-gray-500">جارٍ التحميل...</p>';
+    });
+    refreshBtn.addEventListener('click', () => { if (unsubscribe) { unsubscribe(); unsubscribe = null; } if (!adminPanel.classList.contains('hidden')) openAdminPanel(); });
+
+  </script>
+</body>
+      </html>
